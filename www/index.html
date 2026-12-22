@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="تطبيق مصروفي — إدارة المصروفات اليومية والواردات بدورة شهرية من يوم ١ لآخر الشهر، يعمل أوفلاين بالكامل وبحفظ محلي على جهازك." />
+  <meta name="theme-color" content="#0d9488" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="مصروفي" />
+  <title>مصروفي — مصروفاتك ووارداتك الشهرية</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- الشريط العلوي -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
+            <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+          </svg>
+        </div>
+        <div style="min-width:0">
+          <h1 class="brand-title">مصروفي</h1>
+          <p id="headerSub" class="brand-sub">تخزين محلي على جهازك فقط</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="installTopBtn" type="button" class="secondary-btn hidden" style="padding:7px 10px;font-size:12px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          <span>تثبيت</span>
+        </button>
+        <button id="toggleSearchBtn" type="button" class="icon-btn" aria-label="بحث">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="app-main">
+      <!-- التبويب 1: السجل الشهري / اليومي -->
+      <section id="tab-home" class="tab-section">
+        <!-- بطاقة الدورة الشهرية والملخص -->
+        <div class="card card-stack">
+          <div class="month-nav">
+            <button id="prevMonthBtn" type="button" class="icon-btn" aria-label="الشهر السابق">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+            <div class="month-nav-center">
+              <span id="activeMonthLabel" class="month-label">ديسمبر 2026</span>
+              <span id="activeMonthRange" class="month-range tabular">1 – 31 ديسمبر</span>
+            </div>
+            <button id="nextMonthBtn" type="button" class="icon-btn" aria-label="الشهر التالي">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <div class="scope-toggle" role="tablist" aria-label="نطاق العرض">
+              <button id="scopeMonthBtn" type="button" data-scope="month" class="active">الشهر كامل</button>
+              <button id="scopeDayBtn" type="button" data-scope="day">يوم محدد</button>
+            </div>
+            <button id="jumpCurrentMonthBtn" type="button" class="link-btn hidden">العودة للشهر الحالي</button>
+          </div>
+
+          <!-- شريط اليوم المحدد (يظهر في وضع يوم محدد) -->
+          <div id="daySelectorBar" class="day-bar hidden">
+            <button id="prevDayBtn" type="button" class="icon-btn" aria-label="اليوم السابق" style="width:32px;height:32px;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+            <label class="day-chip" for="specificDateInput">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              <span id="specificDateLabel" class="tabular">اليوم</span>
+              <input id="specificDateInput" type="date" class="sr-only" />
+            </label>
+            <button id="nextDayBtn" type="button" class="icon-btn" aria-label="اليوم التالي" style="width:32px;height:32px;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+          </div>
+
+          <div class="balance-center">
+            <p id="netCaption" class="balance-caption">الصافي المتبقي للشهر</p>
+            <p id="netAmount" class="balance-amount tabular">0<span class="balance-currency">ج.م</span></p>
+          </div>
+
+          <div class="split-grid">
+            <div class="split-box">
+              <div class="tint-icon" style="--tint: var(--success);" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+              </div>
+              <div style="min-width:0">
+                <p class="split-label">الواردات</p>
+                <p id="sumIncome" class="split-val text-success tabular">+0</p>
+              </div>
+            </div>
+            <div class="split-box">
+              <div class="tint-icon" style="--tint: var(--danger);" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+              </div>
+              <div style="min-width:0">
+                <p class="split-label">المصروفات</p>
+                <p id="sumExpense" class="split-val text-danger tabular">−0</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- شريط الميزانية -->
+          <div id="budgetBlock" class="budget-block hidden">
+            <div class="budget-meta">
+              <span id="budgetMetaText" class="text-muted tabular">الحد الشهري</span>
+              <span id="budgetStatusText" class="tabular" style="font-weight:700;">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="budgetBarFill" class="progress-fill" style="width:0%;background-color:var(--success);"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- شريط البحث -->
+        <div id="searchBarWrap" class="input-search-wrap hidden">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="searchInput" type="search" class="input" placeholder="ابحث في الوصف أو القسم أو التصنيف..." />
+        </div>
+
+        <!-- تصفية الأقسام والتصنيفات -->
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="filter-header">
+            <span class="section-label">تصفية حسب القسم</span>
+            <button id="resetFiltersBtn" type="button" class="link-btn hidden">إلغاء التصفية</button>
+          </div>
+          <div id="groupFilterStrip" class="pill-strip no-scrollbar"></div>
+          <div id="subCatFilterStrip" class="pill-strip no-scrollbar hidden"></div>
+        </div>
+
+        <!-- قائمة العمليات -->
+        <div id="transactionsContainer" style="display:flex;flex-direction:column;gap:12px;"></div>
+      </section>
+
+      <!-- التبويب 2: المصروفات المتكررة -->
+      <section id="tab-recurring" class="tab-section hidden">
+        <div class="card card-stack">
+          <div class="month-nav">
+            <button id="recPrevMonthBtn" type="button" class="icon-btn" aria-label="الشهر السابق">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+            <div class="month-nav-center">
+              <span id="recMonthLabel" class="month-label">ديسمبر 2026</span>
+              <span class="month-range">حالة التزامات الشهر (من ١ لآخر الشهر)</span>
+            </div>
+            <button id="recNextMonthBtn" type="button" class="icon-btn" aria-label="الشهر التالي">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+          </div>
+
+          <div class="card-title-row" style="padding-top:8px;border-top:1px solid var(--border-subtle);">
+            <div>
+              <p class="split-label">إجمالي الالتزامات الشهرية</p>
+              <p id="recTotalValue" class="card-title tabular" style="font-size:18px;margin-top:2px;">0 ج.م</p>
+            </div>
+            <button id="addRecurringBtn" type="button" class="primary-btn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              <span>التزام جديد</span>
+            </button>
+          </div>
+          <p id="recProgressHint" class="card-subtitle tabular" style="margin-top:-4px;"></p>
+        </div>
+
+        <div id="recurringList" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </section>
+
+      <!-- التبويب 3: التقارير الشهرية -->
+      <section id="tab-reports" class="tab-section hidden">
+        <div class="card">
+          <div class="month-nav">
+            <button id="repPrevMonthBtn" type="button" class="icon-btn" aria-label="الشهر السابق">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+            <div class="month-nav-center">
+              <span id="repMonthLabel" class="month-label">ديسمبر 2026</span>
+              <span id="repMonthRange" class="month-range tabular">1 – 31 ديسمبر</span>
+            </div>
+            <button id="repNextMonthBtn" type="button" class="icon-btn" aria-label="الشهر التالي">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="kpi-grid-3">
+          <div class="kpi-card">
+            <p class="kpi-label">الواردات</p>
+            <p id="repIncome" class="kpi-val text-success tabular">+0</p>
+          </div>
+          <div class="kpi-card">
+            <p class="kpi-label">المصروفات</p>
+            <p id="repExpense" class="kpi-val text-danger tabular">−0</p>
+          </div>
+          <div class="kpi-card">
+            <p class="kpi-label">الصافي</p>
+            <p id="repNet" class="kpi-val tabular">0</p>
+          </div>
+        </div>
+
+        <!-- الرسم البياني اليومي للشهر -->
+        <div class="card card-stack">
+          <div class="card-title-row">
+            <div>
+              <h2 class="card-title">حركة المصروفات داخل الشهر</h2>
+              <p id="repDailyHint" class="card-subtitle tabular">من يوم ١ لآخر الشهر</p>
+            </div>
+            <span id="repDailyAvg" class="card-subtitle tabular"></span>
+          </div>
+          <div id="monthlyChartWrap" class="chart-scroll"></div>
+        </div>
+
+        <!-- توزيع الأقسام -->
+        <div class="card card-stack">
+          <div>
+            <h2 class="card-title">توزيع المصروفات حسب الأقسام</h2>
+            <p class="card-subtitle">اضغط على أي قسم لعرض تصنيفاته الفرعية بالأسفل</p>
+          </div>
+          <div id="donutContainer" class="donut-wrap"></div>
+          <div id="sectionBreakdownList" class="breakdown-list" style="padding-top:8px;border-top:1px solid var(--border-subtle);"></div>
+        </div>
+
+        <!-- تفصيل التصنيفات الفرعية داخل القسم -->
+        <div class="card card-stack">
+          <div class="card-title-row">
+            <h2 id="subReportTitle" class="card-title">تفاصيل التصنيفات</h2>
+            <select id="repGroupSelect" class="select" style="width:auto;padding:6px 10px;font-size:12px;"></select>
+          </div>
+          <div id="subReportList" class="breakdown-list"></div>
+        </div>
+      </section>
+
+      <!-- التبويب 4: التصنيفات والإعدادات -->
+      <section id="tab-settings" class="tab-section hidden">
+        <!-- تنويه التخزين المحلي -->
+        <div class="privacy-card">
+          <div class="tint-icon" style="--tint: var(--primary);width:32px;height:32px;" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <div>
+            <strong>بياناتك على موبايلك فقط 100%</strong>
+            <span class="text-muted">التطبيق يعمل أوفلاين بالكامل ولا يرسل أي أرقام أو بيانات لأي سيرفر خارجي. احتفظ بنسخة احتياطية من الزر بالأسفل عند الحاجة.</span>
+          </div>
+        </div>
+
+        <!-- إدارة التصنيفات حسب كل قسم -->
+        <div class="card card-stack">
+          <div>
+            <h2 class="card-title">الأقسام والتصنيفات (كاتيجوري)</h2>
+            <p class="card-subtitle">اختر قسماً لإضافة تصنيف جديد أو تعديل أو حذف تصنيفاته</p>
+          </div>
+          <div id="manageGroupStrip" class="pill-strip no-scrollbar"></div>
+          <div id="manageCatList"></div>
+          <form id="addCatForm" class="inline-form">
+            <input id="newCatInput" type="text" maxlength="28" class="input" placeholder="اكتب اسم تصنيف جديد..." style="font-size:13px;" />
+            <button type="submit" class="primary-btn" style="flex-shrink:0;">إضافة</button>
+          </form>
+        </div>
+
+        <!-- العملة والميزانية والمظهر -->
+        <div class="card card-stack">
+          <h2 class="card-title">الإعدادات والميزانية</h2>
+
+          <div class="grid-2 stack-xs">
+            <div class="field">
+              <label for="currencySelect">العملة</label>
+              <select id="currencySelect" class="select">
+                <option value="ج.م">جنيه مصري (ج.م)</option>
+                <option value="ر.س">ريال سعودي (ر.س)</option>
+                <option value="د.إ">درهم إماراتي (د.إ)</option>
+                <option value="د.ك">دينار كويتي (د.ك)</option>
+                <option value="د.أ">دينار أردني (د.أ)</option>
+                <option value="ل.ل">ليرة لبنانية (ل.ل)</option>
+                <option value="$">دولار أمريكي ($)</option>
+                <option value="€">يورو (€)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="themeSelect">المظهر</label>
+              <select id="themeSelect" class="select">
+                <option value="auto">تلقائي (حسب الجهاز)</option>
+                <option value="light">فاتح</option>
+                <option value="dark">داكن</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2 stack-xs">
+            <div class="field">
+              <label for="monthlyBudgetInput">حد الصرف الشهري (اختياري)</label>
+              <input id="monthlyBudgetInput" type="number" min="0" step="any" inputmode="decimal" class="input tabular" placeholder="مثال: 10000" />
+            </div>
+            <div class="field">
+              <label for="dailyBudgetInput">حد الصرف اليومي (اختياري)</label>
+              <input id="dailyBudgetInput" type="number" min="0" step="any" inputmode="decimal" class="input tabular" placeholder="مثال: 400" />
+            </div>
+          </div>
+
+          <button id="saveSettingsBtn" type="button" class="primary-btn" style="align-self:flex-start;">حفظ الإعدادات</button>
+        </div>
+
+        <!-- النسخ الاحتياطي وتصدير البيانات -->
+        <div class="card card-stack">
+          <div>
+            <h2 class="card-title">تصدير والنسخ الاحتياطي</h2>
+            <p id="backupStats" class="card-subtitle tabular">ملفات Excel (CSV) تدعم اللغة العربية بالكامل</p>
+          </div>
+          <div class="btn-grid-2">
+            <button id="exportMonthCsvBtn" type="button" class="secondary-btn">تصدير الشهر (Excel)</button>
+            <button id="exportAllCsvBtn" type="button" class="secondary-btn">تصدير الكل (Excel)</button>
+            <button id="exportJsonBtn" type="button" class="secondary-btn">تحميل نسخة احتياطية</button>
+            <label class="secondary-btn" style="cursor:pointer;">
+              <span>استعادة نسخة (JSON)</span>
+              <input id="importJsonInput" type="file" accept=".json,application/json" class="sr-only" />
+            </label>
+          </div>
+          <div class="divider"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <button id="loadDemoBtn" type="button" class="link-btn">تحميل بيانات تجريبية</button>
+            <button id="clearAllBtn" type="button" class="text-danger-btn">مسح كل البيانات</button>
+          </div>
+        </div>
+
+        <!-- تثبيت التطبيق على الموبايل -->
+        <div class="card card-stack">
+          <h2 class="card-title">تثبيت التطبيق على الموبايل</h2>
+          <p class="card-subtitle" style="line-height:1.6;">
+            <strong>أندرويد (Chrome):</strong> من القائمة اضغط "تثبيت التطبيق" أو "الإضافة إلى الشاشة الرئيسية".<br/>
+            <strong>آيفون (Safari):</strong> اضغط زر المشاركة ثم اختر "إضافة إلى الصفحة الرئيسية".
+          </p>
+          <button id="installCardBtn" type="button" class="primary-btn hidden" style="align-self:flex-start;">تثبيت مصروفي الآن</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- شريط التنقل السفلي -->
+    <nav class="bottom-nav" aria-label="التنقل الرئيسي">
+      <div class="bottom-nav-inner">
+        <button type="button" data-tab="home" class="nav-item active">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span>الشهر</span>
+        </button>
+        <button type="button" data-tab="recurring" class="nav-item">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          <span>متكررة</span>
+        </button>
+        <button id="fabAddBtn" type="button" class="fab-add" aria-label="إضافة عملية جديدة">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <button type="button" data-tab="reports" class="nav-item">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>
+          <span>تقارير</span>
+        </button>
+        <button type="button" data-tab="settings" class="nav-item">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+          <span>تصنيفات</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- نافذة إضافة / تعديل عملية -->
+  <div id="txModal" class="modal-root hidden" role="dialog" aria-modal="true" aria-labelledby="txModalTitle">
+    <div id="txModalBackdrop" class="modal-backdrop"></div>
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h2 id="txModalTitle" class="modal-title">تسجيل عملية جديدة</h2>
+        <button id="closeTxModalBtn" type="button" class="icon-btn" aria-label="إغلاق">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="type-switch">
+        <button id="txTypeExpenseBtn" type="button" class="active-expense">مصروف (−)</button>
+        <button id="txTypeIncomeBtn" type="button">وارد (+)</button>
+      </div>
+
+      <form id="txForm" class="card-stack">
+        <input type="hidden" id="editingTxId" />
+
+        <div class="field">
+          <label for="txAmountInput">المبلغ</label>
+          <div class="amount-input-wrap">
+            <input id="txAmountInput" type="number" min="0.01" step="any" inputmode="decimal" required placeholder="0" class="amount-input tabular" />
+            <span id="txCurrencyTag" class="currency-tag">ج.م</span>
+          </div>
+          <div class="quick-amounts no-scrollbar">
+            <button type="button" data-amt="20" class="quick-chip tabular">+20</button>
+            <button type="button" data-amt="50" class="quick-chip tabular">+50</button>
+            <button type="button" data-amt="100" class="quick-chip tabular">+100</button>
+            <button type="button" data-amt="200" class="quick-chip tabular">+200</button>
+            <button type="button" data-amt="500" class="quick-chip tabular">+500</button>
+          </div>
+        </div>
+
+        <div id="txGroupField" class="field">
+          <span class="field-label">1. القسم</span>
+          <div id="txGroupStrip" class="pill-strip no-scrollbar"></div>
+        </div>
+
+        <div class="field">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span id="txCatLabel" class="field-label">2. التصنيف (كاتيجوري)</span>
+            <button id="txQuickAddCatBtn" type="button" class="link-btn">+ تصنيف جديد</button>
+          </div>
+          <div id="txCatGrid" class="cat-grid"></div>
+        </div>
+
+        <div class="grid-2 stack-xs">
+          <div class="field">
+            <label for="txNoteInput">ملاحظة (اختياري)</label>
+            <input id="txNoteInput" type="text" maxlength="80" class="input" placeholder="مثال: طلبات البيت" />
+          </div>
+          <div class="field">
+            <label for="txDateInput">التاريخ</label>
+            <input id="txDateInput" type="date" required class="input tabular" />
+          </div>
+        </div>
+
+        <p id="txFormError" class="form-error hidden"></p>
+
+        <div class="modal-actions">
+          <button id="deleteTxInModalBtn" type="button" class="secondary-btn hidden" style="color:var(--danger);">حذف</button>
+          <button id="saveTxBtn" type="submit" class="primary-btn">حفظ العملية</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة إضافة / تعديل التزام متكرر -->
+  <div id="recModal" class="modal-root hidden" role="dialog" aria-modal="true" aria-labelledby="recModalTitle">
+    <div id="recModalBackdrop" class="modal-backdrop"></div>
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h2 id="recModalTitle" class="modal-title">التزام شهري جديد</h2>
+        <button id="closeRecModalBtn" type="button" class="icon-btn" aria-label="إغلاق">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="recForm" class="card-stack">
+        <input type="hidden" id="editingRecId" />
+        <div class="field">
+          <label for="recTitleInput">اسم الالتزام</label>
+          <input id="recTitleInput" type="text" maxlength="40" required class="input" placeholder="مثال: إيجار الشقة، باقة النت" />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="recAmountInput">المبلغ</label>
+            <input id="recAmountInput" type="number" min="0.01" step="any" inputmode="decimal" required class="input tabular" placeholder="0" />
+          </div>
+          <div class="field">
+            <label for="recDayInput">يوم الاستحقاق بالشهر</label>
+            <input id="recDayInput" type="number" min="1" max="31" required class="input tabular" value="1" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="recCatSelect">التصنيف (ضمن المصروفات المتكررة)</label>
+          <select id="recCatSelect" class="select"></select>
+        </div>
+        <p id="recFormError" class="form-error hidden"></p>
+        <div class="modal-actions">
+          <button id="deleteRecInModalBtn" type="button" class="secondary-btn hidden" style="color:var(--danger);">حذف</button>
+          <button type="submit" class="primary-btn">حفظ الالتزام</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة تأكيد / تعديل اسم تصنيف -->
+  <div id="promptModal" class="modal-root hidden" role="dialog" aria-modal="true">
+    <div id="promptBackdrop" class="modal-backdrop"></div>
+    <div class="modal-sheet" style="max-width:360px;">
+      <h2 id="promptTitle" class="modal-title">تأكيد</h2>
+      <p id="promptDesc" class="card-subtitle" style="line-height:1.6;"></p>
+      <input id="promptInput" type="text" maxlength="28" class="input hidden" />
+      <div class="modal-actions" style="justify-content:flex-end;">
+        <button id="promptCancelBtn" type="button" class="secondary-btn">إلغاء</button>
+        <button id="promptOkBtn" type="button" class="primary-btn" style="flex:0 0 auto;">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- إشعار التوست -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndoBtn" type="button" class="toast-undo hidden">تراجع</button>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
