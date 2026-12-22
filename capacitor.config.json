@@ -1,0 +1,9 @@
+{
+  "appId": "com.masroof.app",
+  "appName": "مصروف",
+  "webDir": ".",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false
+  }
+}
